@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>અભય આઇસ્ક્રીમ ટિમ્બી</title>
+  <style>
+    body { font-family: sans-serif; padding: 16px; background: #f7f7f7; }
+    h2 { margin: 0 0 12px; color: #222; }
+    h3 { color: #333; margin: 18px 0 8px; font-size: 18px; }
+    .item { background: #fff; padding: 12px; margin-bottom: 10px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .qty-controls { display: flex; align-items: center; gap: 10px; }
+    .qty-btn { width: 36px; height: 36px; border: none; border-radius: 6px; background: #25D366; color: #fff; font-size: 20px; font-weight: bold; cursor: pointer; display: flex; justify-content: center; align-items: center; }
+    .qty-btn.minus { background: #e0e0e0; color: #333; }
+    .qty-count { font-size: 18px; font-weight: bold; min-width: 24px; text-align: center; }
+    .order-btn { width: 100%; padding: 12px; margin-top: 20px; font-size: 16px; font-weight: bold; border: none; border-radius: 6px; background: #25D366; color: #fff; }
+  </style>
+</head>
+<body>
+  <h2>અભય આઇસ્ક્રીમ ટિમ્બી</h2>
+  <div id="list"></div>
+  <button class="order-btn" onclick="sendOrder()">WhatsApp પર ઓર્ડર મોકલો</button>
+
+  <script>
+    const phone = "919537361371";
+    const items = [
+      { id: 1, name: "ચોકોબાર કેન્ડી (₹૫)", price: 145, category: "૫ વાળી કેન્ડી" },
+      { id: 2, name: "માવા મસ્તી (₹૫)", price: 145, category: "૫ વાળી કેન્ડી" },
+      { id: 3, name: "મેંગો ડોલી (₹૫)", price: 130, category: "૫ વાળી કેન્ડી" },
+      { id: 4, name: "રસગુલ્લા (₹૫)", price: 105, category: "૫ વાળી કેન્ડી" },
+      { id: 5, name: "ડ્રાયફ્રૂટ ચોપાટી (₹૫)", price: 145, category: "૫ વાળી કેન્ડી" },
+
+      { id: 6, name: "માવા મલાઈ કેન્ડી (₹૧૦)", price: 125, category: "૧૦ વાળી કેન્ડી" },
+      { id: 7, name: "મિલ્કી બાર કેન્ડી (₹૧૦)", price: 130, category: "૧૦ વાળી કેન્ડી" },
+      { id: 8, name: "ગુલકંદ (₹૧૦)", price: 170, category: "૧૦ વાળી કેન્ડી" },
+      { id: 9, name: "ક્રંચી ચોકોબાર (₹૧૦)", price: 125, category: "૧૦ વાળી કેન્ડી" },
+      { id: 10, name: "અમેરિકન કેન્ડી (₹૧૦)", price: 105, category: "૧૦ વાળી કેન્ડી" },
+      { id: 11, name: "રજવાડી કેન્ડી (₹૧૦)", price: 105, category: "૧૦ વાળી કેન્ડી" },
+
+      { id: 12, name: "રાજભોગ કેન્ડી (₹૨૦)", price: 170, category: "૨૦ વાળી કેન્ડી" },
+      { id: 13, name: "પંજાબી કેન્ડી (₹૨૦)", price: 200, category: "૨૦ વાળી કેન્ડી" },
+
+      { id: 14, name: "નાના વેનીલા (₹૫)", price: 100, category: "૫ વાળા આઈસ્ક્રીમ" },
+
+      { id: 15, name: "મોટા વેનીલા (₹૧૦)", price: 145, category: "૧૦ વાળા આઈસ્ક્રીમ" },
+
+      { id: 16, name: "ડ્રાયફ્રૂટ મટકા (₹૨૦)", price: 240, category: "૨૦ વાળા આઈસ્ક્રીમ" },
+      { id: 17, name: "ફ્રૂટ નટ કપ (₹૨૦)", price: 205, category: "૨૦ વાળા આઈસ્ક્રીમ" },
+      { id: 18, name: "જામવાળા થાબડી (₹૨૦)", price: 205, category: "૨૦ વાળા આઈસ્ક્રીમ" },
+
+      { id: 19, name: "અમેરિકન નટ (₹૨૫)", price: 210, category: "અન્ય આઈસ્ક્રીમ" },
+      { id: 20, name: "સ્પેશિયલ રાજભોગ (₹૩૫)", price: 200, category: "અન્ય આઈસ્ક્રીમ" },
+      { id: 21, name: "સ્પેશિયલ ચોકોમન્સ (₹૩૫)", price: 200, category: "અન્ય આઈસ્ક્રીમ" },
+      { id: 22, name: "ટ્રિપલ સન્ડે (₹૪૦)", price: 200, category: "અન્ય આઈસ્ક્રીમ" },
+
+      { id: 23, name: "ગુલાબ લસ્સી", price: 210, category: "લસ્સી/પેપ્સી" },
+      { id: 24, name: "સફેદ લસ્સી", price: 210, category: "લસ્સી/પેપ્સી" },
+
+      { id: 25, name: "બટર સ્કોચ કોન (₹૧૦)", price: 120, category: "કોન" },
+      { id: 26, name: "ક્રીમ બાઇટ કોન (₹૧૦)", price: 135, category: "કોન" },
+      { id: 27, name: "બોન બોન કોન (₹૨૦)", price: 135, category: "કોન" }
+    ];
+
+    const categories = [
+      "૫ વાળી કેન્ડી", "૧૦ વાળી કેન્ડી", "૨૦ વાળી કેન્ડી",
+      "૫ વાળા આઈસ્ક્રીમ", "૧૦ વાળા આઈસ્ક્રીમ", "૨૦ વાળા આઈસ્ક્રીમ",
+      "અન્ય આઈસ્ક્રીમ", "લસ્સી/પેપ્સી", "કોન"
+    ];
+
+    const selected = {};
+    const listEl = document.getElementById("list");
+
+    categories.forEach(cat => {
+      const group = items.filter(i => i.category === cat);
+      if (group.length > 0) {
+        const h3 = document.createElement("h3");
+        h3.innerText = cat;
+        listEl.appendChild(h3);
+
+        group.forEach(item => {
+          const div = document.createElement("div");
+          div.className = "item";
+          div.innerHTML = `
+            <div>
+              <b>${item.name}</b><br>
+              <small>ભાવ: ₹${item.price}</small>
+            </div>
+            <div class="qty-controls">
+              <button class="qty-btn minus" onclick="changeQty(${item.id}, -1)">-</button>
+              <span class="qty-count" id="qty-${item.id}">0</span>
+              <button class="qty-btn" onclick="changeQty(${item.id}, 1)">+</button>
+            </div>
+          `;
+          listEl.appendChild(div);
+        });
+      }
+    });
+
+    function changeQty(id, delta) {
+      if (!selected[id]) selected[id] = 0;
+      selected[id] += delta;
+      if (selected[id] <= 0) {
+        delete selected[id];
+        document.getElementById(`qty-${id}`).innerText = 0;
+      } else {
+        document.getElementById(`qty-${id}`).innerText = selected[id];
+      }
+    }
+
+    function sendOrder() {
+      const chosenIds = Object.keys(selected);
+      if (!chosenIds.length) {
+        alert("કૃપા કરીને ઓછામાં ઓછી એક આઈટમ પસંદ કરો.");
+        return;
+      }
+      let msg = "નવો હોલસેલ ઓર્ડર:\n";
+      let total = 0;
+      chosenIds.forEach(id => {
+        const item = items.find(i => i.id == id);
+        const qty = selected[id];
+        msg += `- ${item.name}: ${qty} બોક્સ (₹${item.price * qty})\n`;
+        total += item.price * qty;
+      });
+      msg += `\nકુલ અંદાજિત રકમ: ₹${total}`;
+
+      const encodedMsg = encodeURIComponent(msg);
+      const appUrl = `whatsapp://send?phone=${phone}&text=${encodedMsg}`;
+      const webUrl = `https://wa.me/${phone}?text=${encodedMsg}`;
+
+      const start = Date.now();
+      window.location.href = appUrl;
+
+      setTimeout(() => {
+        if (Date.now() - start < 2000 && !document.hidden) {
+          window.location.href = webUrl;
+        }
+      }, 1200);
+    }
+  </script>
+</body>
+</html>
