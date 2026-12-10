@@ -6,7 +6,7 @@
   <title>અભય આઇસ્ક્રીમ ટિમ્બી - હોલસેલ ઓર્ડર</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: #f4f6f9; color: #1f2937; padding-bottom: 110px; }
+    body { margin: 0; background: #f4f6f9; color: #1f2937; padding-bottom: 115px; }
     header { background: #b91c1c; color: #fff; padding: 16px; text-align: center; position: sticky; top: 0; z-index: 10; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
     header h1 { margin: 0; font-size: 20px; }
     header p { margin: 4px 0 0; font-size: 13px; opacity: 0.92; }
@@ -49,8 +49,8 @@
   <div class="footer-bar">
     <div class="footer-inner">
       <div class="total-text">
-        કુલ રકમ (<span id="totalBoxes">0</span> બોક્સ)
-        <strong>₹<span id="totalAmount">0</span></strong>
+        કુલ બોક્સ: <b id="totalBoxes">0</b>
+        <strong>કુલ રકમ: ₹<span id="totalAmount">0</span></strong>
       </div>
       <button class="wa-btn" onclick="sendOrder()">WhatsApp પર ઓર્ડર મોકલો</button>
     </div>
@@ -59,36 +59,56 @@
   <script>
     const WHATSAPP_NUMBER = "918200625588";
 
-    const menuData = [
-      {
-        category: "આઇસ્ક્રીમ",
-        items: [
-          { id: "ice1", name: "વેનીલા બોક્સ", price: 250 },
-          { id: "ice2", name: "ચોકલેટ બોક્સ", price: 280 },
-          { id: "ice3", name: "રાજભોગ બોક્સ", price: 320 }
-        ]
-      },
-      {
-        category: "કેન્ડી",
-        items: [
-          { id: "can1", name: "ઓરેન્જ કેન્ડી બોક્સ", price: 180 },
-          { id: "can2", name: "મેંગો કેન્ડી બોક્સ", price: 180 }
-        ]
-      },
-      {
-        category: "કોન",
-        items: [
-          { id: "con1", name: "બટરસ્કોચ કોન બોક્સ", price: 300 },
-          { id: "con2", name: "ચોકો ચિપ્સ કોન બોક્સ", price: 320 }
-        ]
-      },
-      {
-        category: "લસ્સી",
-        items: [
-          { id: "las1", name: "સ્વીટ લસ્સી બોક્સ", price: 240 },
-          { id: "las2", name: "મેંગો લસ્સી બોક્સ", price: 260 }
-        ]
-      }
+    const categories = [
+      "૫ વાળી કેન્ડી", "૧૦ વાળી કેન્ડી", "૨૦ વાળી કેન્ડી",
+      "૫ વાળા આઈસ્ક્રીમ", "૧૦ વાળા આઈસ્ક્રીમ", "૨૦ વાળા આઈસ્ક્રીમ",
+      "અન્ય આઈસ્ક્રીમ", "લસ્સી/પેપ્સી", "કોન"
+    ];
+
+    const menuItems = [
+      { id: 1, name: "ચોકોબાર કેન્ડી (₹૫)", price: 145, category: "૫ વાળી કેન્ડી" },
+      { id: 2, name: "માવા મસ્તી (₹૫)", price: 145, category: "૫ વાળી કેન્ડી" },
+      { id: 3, name: "મેંગો ડોલી (₹૫)", price: 130, category: "૫ વાળી કેન્ડી" },
+      { id: 4, name: "રસગુલ્લા (₹૫)", price: 105, category: "૫ વાળી કેન્ડી" },
+      { id: 5, name: "ડ્રાયફ્રૂટ ચોપાટી (₹૫)", price: 145, category: "૫ વાળી કેન્ડી" },
+
+      // ૧૦ વાળી કેન્ડી
+      { id: 6, name: "માવા મલાઈ કેન્ડી (₹૧૦)", price: 125, category: "૧૦ વાળી કેન્ડી" },
+      { id: 7, name: "મિલ્કી બાર કેન્ડી (₹૧૦)", price: 130, category: "૧૦ વાળી કેન્ડી" },
+      { id: 8, name: "ગુલકંદ (₹૧૦)", price: 170, category: "૧૦ વાળી કેન્ડી" },
+      { id: 9, name: "ક્રંચી ચોકોબાર (₹૧૦)", price: 125, category: "૧૦ વાળી કેન્ડી" },
+      { id: 10, name: "અમેરિકન કેન્ડી (₹૧૦)", price: 105, category: "૧૦ વાળી કેન્ડી" },
+      { id: 11, name: "રજવાડી કેન્ડી (₹૧૦)", price: 105, category: "૧૦ વાળી કેન્ડી" },
+
+      // ૨૦ વાળી કેન્ડી
+      { id: 12, name: "રાજભોગ કેન્ડી (₹૨૦)", price: 170, category: "૨૦ વાળી કેન્ડી" },
+      { id: 13, name: "પંજાબી કેન્ડી (₹૨૦)", price: 200, category: "૨૦ વાળી કેન્ડી" },
+
+      // ૫ વાળા આઈસ્ક્રીમ
+      { id: 14, name: "નાના વેનીલા (₹૫)", price: 100, category: "૫ વાળા આઈસ્ક્રીમ" },
+
+      // ૧૦ વાળા આઈસ્ક્રીમ
+      { id: 15, name: "મોટા વેનીલા (₹૧૦)", price: 145, category: "૧૦ વાળા આઈસ્ક્રીમ" },
+
+      // ૨૦ વાળા આઈસ્ક્રીમ
+      { id: 16, name: "ડ્રાયફ્રૂટ મટકા (₹૨૦)", price: 240, category: "૨૦ વાળા આઈસ્ક્રીમ" },
+      { id: 17, name: "ફ્રૂટ નટ કપ (₹૨૦)", price: 205, category: "૨૦ વાળા આઈસ્ક્રીમ" },
+      { id: 18, name: "જામવાળા થાબડી (₹૨૦)", price: 205, category: "૨૦ વાળા આઈસ્ક્રીમ" },
+
+      // અન્ય આઈસ્ક્રીમ
+      { id: 19, name: "અમેરિકન નટ (₹૨૫)", price: 210, category: "અન્ય આઈસ્ક્રીમ" },
+      { id: 20, name: "સ્પેશિયલ રાજભોગ (₹૩૫)", price: 200, category: "અન્ય આઈસ્ક્રીમ" },
+      { id: 21, name: "સ્પેશિયલ ચોકોમન્સ (₹૩૫)", price: 200, category: "અન્ય આઈસ્ક્રીમ" },
+      { id: 22, name: "ટ્રિપલ સન્ડે (₹૪૦)", price: 200, category: "અન્ય આઈસ્ક્રીમ" },
+
+      // લસ્સી/પેપ્સી
+      { id: 23, name: "ગુલાબ લસ્સી", price: 210, category: "લસ્સી/પેપ્સી" },
+      { id: 24, name: "સફેદ લસ્સી", price: 210, category: "લસ્સી/પેપ્સી" },
+
+      // કોન
+      { id: 25, name: "બટર સ્કોચ કોન (₹૧૦)", price: 120, category: "કોન" },
+      { id: 26, name: "ક્રીમ બાઇટ કોન (₹૧૦)", price: 135, category: "કોન" },
+      { id: 27, name: "બોન બોન કોન (₹૨૦)", price: 135, category: "કોન" }
     ];
 
     const qtyMap = {};
@@ -97,13 +117,16 @@
       const container = document.getElementById("menuContainer");
       container.innerHTML = "";
 
-      menuData.forEach((cat) => {
+      categories.forEach((catName) => {
+        const itemsInCat = menuItems.filter((item) => item.category === catName);
+        if (itemsInCat.length === 0) return;
+
         const title = document.createElement("div");
         title.className = "category-title";
-        title.textContent = cat.category;
+        title.textContent = catName;
         container.appendChild(title);
 
-        cat.items.forEach((item) => {
+        itemsInCat.forEach((item) => {
           qtyMap[item.id] = qtyMap[item.id] || 0;
           const card = document.createElement("div");
           card.className = "card";
@@ -113,9 +136,9 @@
               <div class="item-price">₹${item.price} / બોક્સ</div>
             </div>
             <div class="qty-box">
-              <button class="qty-btn" onclick="changeQty('${item.id}', -1)">-</button>
+              <button class="qty-btn" onclick="changeQty(${item.id}, -1)">-</button>
               <span class="qty-val" id="qty-${item.id}">${qtyMap[item.id]}</span>
-              <button class="qty-btn plus" onclick="changeQty('${item.id}', 1)">+</button>
+              <button class="qty-btn plus" onclick="changeQty(${item.id}, 1)">+</button>
             </div>
           `;
           container.appendChild(card);
@@ -133,13 +156,11 @@
 
     function getSelectedItems() {
       const list = [];
-      menuData.forEach((cat) => {
-        cat.items.forEach((item) => {
-          const q = qtyMap[item.id] || 0;
-          if (q > 0) {
-            list.push({ name: item.name, price: item.price, qty: q });
-          }
-        });
+      menuItems.forEach((item) => {
+        const q = qtyMap[item.id] || 0;
+        if (q > 0) {
+          list.push({ name: item.name, price: item.price, qty: q });
+        }
       });
       return list;
     }
@@ -168,9 +189,11 @@
       const village = document.getElementById("custVillage").value.trim() || "ગામ લખેલ નથી";
 
       let itemsText = "";
+      let totalBoxes = 0;
       let totalAmount = 0;
       selected.forEach((item) => {
         const lineTotal = item.price * item.qty;
+        totalBoxes += item.qty;
         totalAmount += lineTotal;
         itemsText += `• ${item.name} x ${item.qty} બોક્સ = ₹${lineTotal}\n`;
       });
@@ -185,6 +208,7 @@
         `*ઓર્ડર વિગત:*\n` +
         `${itemsText}` +
         `------------------------\n` +
+        `*કુલ બોક્સ: ${totalBoxes}*\n` +
         `*કુલ રકમ: ₹${totalAmount}*`;
 
       const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
