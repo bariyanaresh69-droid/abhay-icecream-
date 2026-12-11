@@ -23,7 +23,9 @@
     .qty-val { min-width: 24px; text-align: center; font-weight: 700; font-size: 15px; }
     .customer-box { background: #fff; border-radius: 10px; padding: 14px; margin-top: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); display: flex; flex-direction: column; gap: 10px; }
     .customer-box h3 { margin: 0 0 2px; font-size: 15px; color: #111827; }
-    .customer-box input { width: 100%; padding: 11px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 15px; }
+    .customer-box input,
+    .customer-box textarea { width: 100%; padding: 11px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 15px; resize: vertical; }
+    .dev-credit { text-align: center; margin: 14px 0 6px; font-size: 11px; color: #9ca3af; }
     .footer-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid #e5e7eb; padding: 10px 14px; box-shadow: 0 -2px 8px rgba(0,0,0,0.08); }
     .footer-inner { max-width: 680px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .total-text { font-size: 14px; }
@@ -45,7 +47,9 @@
       <input type="text" id="custName" placeholder="તમારું નામ *" />
       <input type="tel" id="custPhone" placeholder="મોબાઈલ નંબર *" />
       <input type="text" id="custVillage" placeholder="ગામ / વિસ્તાર" />
+      <textarea id="extraNote" rows="2" placeholder="વધારાની વિગત / ખાસ સૂચના (વૈકલ્પિક)"></textarea>
     </div>
+    <div class="dev-credit">Developer: Naresh Bariya</div>
   </div>
 
   <div class="footer-bar">
@@ -208,6 +212,7 @@
       const name = document.getElementById("custName").value.trim();
       const phone = document.getElementById("custPhone").value.trim();
       const village = document.getElementById("custVillage").value.trim() || "ગામ લખેલ નથી";
+      const extraNote = document.getElementById("extraNote").value.trim();
 
       if (!name || !phone) {
         alert("કૃપા કરીને તમારું નામ અને મોબાઈલ નંબર લખો.");
@@ -226,12 +231,15 @@
         itemsText += `• ${item.name} x ${item.qty} બોક્સ = ₹${lineTotal}\n`;
       });
 
+      const noteLine = extraNote ? `વધારાની વિગત: ${extraNote}\n` : "";
+
       const message =
         `*અભય આઇસ્ક્રીમ ટિમ્બી - નવો ઓર્ડર*\n` +
         `------------------------\n` +
         `નામ: ${name}\n` +
         `નંબર: ${phone}\n` +
         `ગામ: ${village}\n` +
+        `${noteLine}` +
         `------------------------\n` +
         `*ઓર્ડર વિગત:*\n` +
         `${itemsText}` +
