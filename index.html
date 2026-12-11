@@ -8,7 +8,7 @@
   <title>અભય આઇસ્ક્રીમ ટિમ્બી - હોલસેલ ઓર્ડર</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: #f4f6f9; color: #1f2937; padding-bottom: 115px; }
+    body { margin: 0; background: #f4f6f9; color: #1f2937; padding-bottom: 120px; }
     header { background: #b91c1c; color: #fff; padding: 16px; text-align: center; position: sticky; top: 0; z-index: 10; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
     header h1 { margin: 0; font-size: 20px; }
     header p { margin: 4px 0 0; font-size: 13px; opacity: 0.92; }
@@ -25,12 +25,20 @@
     .customer-box h3 { margin: 0 0 2px; font-size: 15px; color: #111827; }
     .customer-box input,
     .customer-box textarea { width: 100%; padding: 11px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 15px; resize: vertical; }
+    .pay-check { display: flex; align-items: center; gap: 8px; font-size: 14px; color: #374151; cursor: pointer; }
+    .pay-check input { width: auto; }
+    .qr-box { display: none; text-align: center; background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 10px; padding: 12px; }
+    .qr-box img { max-width: 220px; width: 100%; height: auto; border-radius: 8px; background: #fff; padding: 6px; }
+    .qr-box p { margin: 8px 0 0; font-size: 13px; color: #334155; font-weight: 600; }
     .dev-credit { text-align: center; margin: 14px 0 6px; font-size: 11px; color: #9ca3af; }
     .footer-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid #e5e7eb; padding: 10px 14px; box-shadow: 0 -2px 8px rgba(0,0,0,0.08); }
-    .footer-inner { max-width: 680px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .total-text { font-size: 14px; }
-    .total-text strong { display: block; font-size: 18px; color: #047857; }
-    .wa-btn { background: #16a34a; color: #fff; border: none; border-radius: 10px; padding: 12px 16px; font-size: 15px; font-weight: 700; cursor: pointer; }
+    .footer-inner { max-width: 680px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .total-text { font-size: 13px; }
+    .total-text strong { display: block; font-size: 17px; color: #047857; }
+    .action-btns { display: flex; gap: 6px; }
+    .qr-btn { background: #475569; color: #fff; border: none; border-radius: 10px; padding: 11px 10px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .upi-btn { background: #1d4ed8; color: #fff; border: none; border-radius: 10px; padding: 11px 12px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .wa-btn { background: #16a34a; color: #fff; border: none; border-radius: 10px; padding: 11px 13px; font-size: 13px; font-weight: 700; cursor: pointer; }
   </style>
 </head>
 <body>
@@ -48,6 +56,17 @@
       <input type="tel" id="custPhone" placeholder="મોબાઈલ નંબર *" />
       <input type="text" id="custVillage" placeholder="ગામ / વિસ્તાર" />
       <textarea id="extraNote" rows="2" placeholder="વધારાની વિગત / ખાસ સૂચના (વૈકલ્પિક)"></textarea>
+
+      <div class="qr-box" id="qrBox">
+        <img id="qrImg" src="1001023235.jpg" alt="UPI QR Code" />
+        <p id="qrCaption"></p>
+      </div>
+
+      <label class="pay-check">
+        <input type="checkbox" id="paidDone" onchange="toggleUtrBox()" />
+        મેં UPI થી પેમેન્ટ કરી દીધું છે
+      </label>
+      <input type="text" id="utrNumber" style="display:none;" placeholder="UPI Ref / UTR નંબર (12 અંક - વૈકલ્પિક)" />
     </div>
     <div class="dev-credit">Developer: Naresh Bariya</div>
   </div>
@@ -55,15 +74,21 @@
   <div class="footer-bar">
     <div class="footer-inner">
       <div class="total-text">
-        કુલ બોક્સ: <b id="totalBoxes">0</b>
-        <strong>કુલ રકમ: ₹<span id="totalAmount">0</span></strong>
+        બોક્સ: <b id="totalBoxes">0</b>
+        <strong>કુલ: ₹<span id="totalAmount">0</span></strong>
       </div>
-      <button class="wa-btn" onclick="sendOrder()">WhatsApp પર ઓર્ડર મોકલો</button>
+      <div class="action-btns">
+        <button class="qr-btn" onclick="toggleQR()">QR કોડ</button>
+        <button class="upi-btn" onclick="payViaUPI()">UPI App</button>
+        <button class="wa-btn" onclick="sendOrder()">WhatsApp ઓર્ડર</button>
+      </div>
     </div>
   </div>
 
   <script>
     const WHATSAPP_NUMBER = "918200625588";
+    const UPI_ID = "9979965588@mbk";
+    const PAYEE_NAME = "Abhay Ice Cream Timbi";
     const STORAGE_KEY = "abhay_icecream_customer_v1";
 
     const categories = [
@@ -73,14 +98,12 @@
     ];
 
     const menuItems = [
-      // ૫ વાળી કેન્ડી
       { id: 1, name: "ચોકોબાર કેન્ડી (₹૫)", price: 145, category: "૫ વાળી કેન્ડી" },
       { id: 2, name: "માવા મસ્તી (₹૫)", price: 145, category: "૫ વાળી કેન્ડી" },
       { id: 3, name: "મેંગો ડોલી (₹૫)", price: 130, category: "૫ વાળી કેન્ડી" },
       { id: 4, name: "રસગુલ્લા (₹૫)", price: 105, category: "૫ વાળી કેન્ડી" },
       { id: 5, name: "ડ્રાયફ્રૂટ ચોપાટી (₹૫)", price: 145, category: "૫ વાળી કેન્ડી" },
 
-      // ૧૦ વાળી કેન્ડી
       { id: 6, name: "માવા મલાઈ કેન્ડી (₹૧૦)", price: 125, category: "૧૦ વાળી કેન્ડી" },
       { id: 7, name: "મિલ્કી બાર કેન્ડી (₹૧૦)", price: 130, category: "૧૦ વાળી કેન્ડી" },
       { id: 8, name: "ગુલકંદ (₹૧૦)", price: 170, category: "૧૦ વાળી કેન્ડી" },
@@ -89,33 +112,26 @@
       { id: 11, name: "રજવાડી કેન્ડી (₹૧૦)", price: 105, category: "૧૦ વાળી કેન્ડી" },
       { id: 12, name: "મેંગો ડોલી (₹૧૦)", price: 100, category: "૧૦ વાળી કેન્ડી" },
 
-      // ૨૦ વાળી કેન્ડી
       { id: 13, name: "રાજભોગ કેન્ડી (₹૨૦)", price: 170, category: "૨૦ વાળી કેન્ડી" },
       { id: 14, name: "પંજાબી કેન્ડી (₹૨૦)", price: 200, category: "૨૦ વાળી કેન્ડી" },
 
-      // ૫ વાળા આઈસ્ક્રીમ
       { id: 15, name: "નાના વેનીલા (₹૫)", price: 100, category: "૫ વાળા આઈસ્ક્રીમ" },
 
-      // ૧૦ વાળા આઈસ્ક્રીમ
       { id: 16, name: "મોટા વેનીલા (₹૧૦)", price: 145, category: "૧૦ વાળા આઈસ્ક્રીમ" },
       { id: 17, name: "સન્ડે કપ (₹૧૦)", price: 120, category: "૧૦ વાળા આઈસ્ક્રીમ" },
 
-      // ૨૦ વાળા આઈસ્ક્રીમ
       { id: 18, name: "ડ્રાયફ્રૂટ મટકા (₹૨૦)", price: 240, category: "૨૦ વાળા આઈસ્ક્રીમ" },
       { id: 19, name: "ફ્રૂટ નટ કપ (₹૨૦)", price: 205, category: "૨૦ વાળા આઈસ્ક્રીમ" },
       { id: 20, name: "જામવાળા થાબડી (₹૨૦)", price: 205, category: "૨૦ વાળા આઈસ્ક્રીમ" },
 
-      // અન્ય આઈસ્ક્રીમ
       { id: 21, name: "અમેરિકન નટ (₹૨૫)", price: 210, category: "અન્ય આઈસ્ક્રીમ" },
       { id: 22, name: "સ્પેશિયલ રાજભોગ (₹૩૫)", price: 200, category: "અન્ય આઈસ્ક્રીમ" },
       { id: 23, name: "સ્પેશિયલ ચોકોમન્સ (₹૩૫)", price: 200, category: "અન્ય આઈસ્ક્રીમ" },
       { id: 24, name: "ટ્રિપલ સન્ડે (₹૪૦)", price: 200, category: "અન્ય આઈસ્ક્રીમ" },
 
-      // લસ્સી/પેપ્સી
       { id: 25, name: "ગુલાબ લસ્સી", price: 210, category: "લસ્સી/પેપ્સી" },
       { id: 26, name: "સફેદ લસ્સી", price: 210, category: "લસ્સી/પેપ્સી" },
 
-      // કોન
       { id: 27, name: "બટર સ્કોચ કોન (₹૧૦)", price: 120, category: "કોન" },
       { id: 28, name: "ક્રીમ બાઇટ કોન (₹૧૦)", price: 135, category: "કોન" },
       { id: 29, name: "બોન બોન કોન (₹૨૦)", price: 135, category: "કોન" }
@@ -190,16 +206,69 @@
       return list;
     }
 
-    function updateSummary() {
-      const selected = getSelectedItems();
+    function getTotals(selected) {
       let boxes = 0;
       let total = 0;
       selected.forEach((i) => {
         boxes += i.qty;
         total += i.price * i.qty;
       });
+      return { boxes, total };
+    }
+
+    function buildUpiLink(total) {
+      const note = encodeURIComponent("Abhay Ice Cream Wholesale Order");
+      return `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(PAYEE_NAME)}&am=${total}&cu=INR&tn=${note}`;
+    }
+
+    function updateSummary() {
+      const { boxes, total } = getTotals(getSelectedItems());
       document.getElementById("totalBoxes").textContent = boxes;
       document.getElementById("totalAmount").textContent = total;
+      updateQRCaption(total);
+    }
+
+    function updateQRCaption(total) {
+      document.getElementById("qrCaption").textContent = `કુલ રકમ: ₹${total} • UPI ID: ${UPI_ID}`;
+    }
+
+    function toggleQR() {
+      const { total } = getTotals(getSelectedItems());
+      const qrBox = document.getElementById("qrBox");
+      const isHidden = qrBox.style.display !== "block";
+      qrBox.style.display = isHidden ? "block" : "none";
+      if (isHidden) {
+        updateQRCaption(total);
+        qrBox.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+
+    function toggleUtrBox() {
+      const checked = document.getElementById("paidDone").checked;
+      document.getElementById("utrNumber").style.display = checked ? "block" : "none";
+    }
+
+    function payViaUPI() {
+      const { total } = getTotals(getSelectedItems());
+      if (total <= 0) {
+        alert("પહેલા ઓછામાં ઓછી એક આઈટમ પસંદ કરો.");
+        return;
+      }
+      window.location.href = buildUpiLink(total);
+    }
+
+    function resetQuantities() {
+      Object.keys(qtyMap).forEach((id) => {
+        qtyMap[id] = 0;
+        const el = document.getElementById("qty-" + id);
+        if (el) el.textContent = "0";
+      });
+      document.getElementById("extraNote").value = "";
+      document.getElementById("paidDone").checked = false;
+      document.getElementById("utrNumber").value = "";
+      document.getElementById("utrNumber").style.display = "none";
+      document.getElementById("qrBox").style.display = "none";
+      updateSummary();
     }
 
     function sendOrder() {
@@ -213,6 +282,8 @@
       const phone = document.getElementById("custPhone").value.trim();
       const village = document.getElementById("custVillage").value.trim() || "ગામ લખેલ નથી";
       const extraNote = document.getElementById("extraNote").value.trim();
+      const paidDone = document.getElementById("paidDone").checked;
+      const utr = document.getElementById("utrNumber").value.trim();
 
       if (!name || !phone) {
         alert("કૃપા કરીને તમારું નામ અને મોબાઈલ નંબર લખો.");
@@ -222,16 +293,19 @@
       saveCustomerInfo(name, phone, village);
 
       let itemsText = "";
-      let totalBoxes = 0;
-      let totalAmount = 0;
+      const { boxes: totalBoxes, total: totalAmount } = getTotals(selected);
       selected.forEach((item) => {
         const lineTotal = item.price * item.qty;
-        totalBoxes += item.qty;
-        totalAmount += lineTotal;
         itemsText += `• ${item.name} x ${item.qty} બોક્સ = ₹${lineTotal}\n`;
       });
 
       const noteLine = extraNote ? `વધારાની વિગત: ${extraNote}\n` : "";
+      let payLine = "પેમેન્ટ સ્થિતિ: પેમેન્ટ બાકી / પછીથી\n";
+      if (paidDone) {
+        payLine = utr
+          ? `પેમેન્ટ સ્થિતિ: UPI પેમેન્ટ કરેલ છે (UTR: ${utr})\n`
+          : `પેમેન્ટ સ્થિતિ: UPI પેમેન્ટ કરેલ છે (સ્ક્રીનશોટ તપાસવો)\n`;
+      }
 
       const message =
         `*અભય આઇસ્ક્રીમ ટિમ્બી - નવો ઓર્ડર*\n` +
@@ -240,6 +314,7 @@
         `નંબર: ${phone}\n` +
         `ગામ: ${village}\n` +
         `${noteLine}` +
+        `${payLine}` +
         `------------------------\n` +
         `*ઓર્ડર વિગત:*\n` +
         `${itemsText}` +
@@ -248,6 +323,7 @@
         `*કુલ રકમ: ₹${totalAmount}*`;
 
       const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+      resetQuantities();
       window.location.href = url;
     }
 
