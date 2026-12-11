@@ -42,8 +42,8 @@
   <div class="container">
     <div class="customer-box">
       <h3>ગ્રાહકની વિગત</h3>
-      <input type="text" id="custName" placeholder="તમારું નામ" />
-      <input type="tel" id="custPhone" placeholder="મોબાઈલ નંબર" />
+      <input type="text" id="custName" placeholder="તમારું નામ *" />
+      <input type="tel" id="custPhone" placeholder="મોબાઈલ નંબર *" />
       <input type="text" id="custVillage" placeholder="ગામ / વિસ્તાર" />
     </div>
   </div>
@@ -60,6 +60,7 @@
 
   <script>
     const WHATSAPP_NUMBER = "918200625588";
+    const STORAGE_KEY = "abhay_icecream_customer_v1";
 
     const categories = [
       "૫ વાળી કેન્ડી", "૧૦ વાળી કેન્ડી", "૨૦ વાળી કેન્ડી",
@@ -68,6 +69,7 @@
     ];
 
     const menuItems = [
+      // ૫ વાળી કેન્ડી
       { id: 1, name: "ચોકોબાર કેન્ડી (₹૫)", price: 145, category: "૫ વાળી કેન્ડી" },
       { id: 2, name: "માવા મસ્તી (₹૫)", price: 145, category: "૫ વાળી કેન્ડી" },
       { id: 3, name: "મેંગો ડોલી (₹૫)", price: 130, category: "૫ વાળી કેન્ડી" },
@@ -81,42 +83,56 @@
       { id: 9, name: "ક્રંચી ચોકોબાર (₹૧૦)", price: 125, category: "૧૦ વાળી કેન્ડી" },
       { id: 10, name: "અમેરિકન કેન્ડી (₹૧૦)", price: 105, category: "૧૦ વાળી કેન્ડી" },
       { id: 11, name: "રજવાડી કેન્ડી (₹૧૦)", price: 105, category: "૧૦ વાળી કેન્ડી" },
-      { id: 11, name: "મેંગો ડોલી (₹૧૦)", price: 100, category: "૧૦ વાળી કેન્ડી" },
-      
+      { id: 12, name: "મેંગો ડોલી (₹૧૦)", price: 100, category: "૧૦ વાળી કેન્ડી" },
 
       // ૨૦ વાળી કેન્ડી
-      { id: 12, name: "રાજભોગ કેન્ડી (₹૨૦)", price: 170, category: "૨૦ વાળી કેન્ડી" },
-      { id: 13, name: "પંજાબી કેન્ડી (₹૨૦)", price: 200, category: "૨૦ વાળી કેન્ડી" },
+      { id: 13, name: "રાજભોગ કેન્ડી (₹૨૦)", price: 170, category: "૨૦ વાળી કેન્ડી" },
+      { id: 14, name: "પંજાબી કેન્ડી (₹૨૦)", price: 200, category: "૨૦ વાળી કેન્ડી" },
 
       // ૫ વાળા આઈસ્ક્રીમ
-      { id: 14, name: "નાના વેનીલા (₹૫)", price: 100, category: "૫ વાળા આઈસ્ક્રીમ" },
+      { id: 15, name: "નાના વેનીલા (₹૫)", price: 100, category: "૫ વાળા આઈસ્ક્રીમ" },
 
       // ૧૦ વાળા આઈસ્ક્રીમ
-      { id: 15, name: "મોટા વેનીલા (₹૧૦)", price: 145, category: "૧૦ વાળા આઈસ્ક્રીમ" },
-      { id: 15, name: "સન્ડે કપ (₹૧૦)", price: 120, category: "૧૦ વાળા આઈસ્ક્રીમ" },
+      { id: 16, name: "મોટા વેનીલા (₹૧૦)", price: 145, category: "૧૦ વાળા આઈસ્ક્રીમ" },
+      { id: 17, name: "સન્ડે કપ (₹૧૦)", price: 120, category: "૧૦ વાળા આઈસ્ક્રીમ" },
 
       // ૨૦ વાળા આઈસ્ક્રીમ
-      { id: 16, name: "ડ્રાયફ્રૂટ મટકા (₹૨૦)", price: 240, category: "૨૦ વાળા આઈસ્ક્રીમ" },
-      { id: 17, name: "ફ્રૂટ નટ કપ (₹૨૦)", price: 205, category: "૨૦ વાળા આઈસ્ક્રીમ" },
-      { id: 18, name: "જામવાળા થાબડી (₹૨૦)", price: 205, category: "૨૦ વાળા આઈસ્ક્રીમ" },
+      { id: 18, name: "ડ્રાયફ્રૂટ મટકા (₹૨૦)", price: 240, category: "૨૦ વાળા આઈસ્ક્રીમ" },
+      { id: 19, name: "ફ્રૂટ નટ કપ (₹૨૦)", price: 205, category: "૨૦ વાળા આઈસ્ક્રીમ" },
+      { id: 20, name: "જામવાળા થાબડી (₹૨૦)", price: 205, category: "૨૦ વાળા આઈસ્ક્રીમ" },
 
       // અન્ય આઈસ્ક્રીમ
-      { id: 19, name: "અમેરિકન નટ (₹૨૫)", price: 210, category: "અન્ય આઈસ્ક્રીમ" },
-      { id: 20, name: "સ્પેશિયલ રાજભોગ (₹૩૫)", price: 200, category: "અન્ય આઈસ્ક્રીમ" },
-      { id: 21, name: "સ્પેશિયલ ચોકોમન્સ (₹૩૫)", price: 200, category: "અન્ય આઈસ્ક્રીમ" },
-      { id: 22, name: "ટ્રિપલ સન્ડે (₹૪૦)", price: 200, category: "અન્ય આઈસ્ક્રીમ" },
+      { id: 21, name: "અમેરિકન નટ (₹૨૫)", price: 210, category: "અન્ય આઈસ્ક્રીમ" },
+      { id: 22, name: "સ્પેશિયલ રાજભોગ (₹૩૫)", price: 200, category: "અન્ય આઈસ્ક્રીમ" },
+      { id: 23, name: "સ્પેશિયલ ચોકોમન્સ (₹૩૫)", price: 200, category: "અન્ય આઈસ્ક્રીમ" },
+      { id: 24, name: "ટ્રિપલ સન્ડે (₹૪૦)", price: 200, category: "અન્ય આઈસ્ક્રીમ" },
 
       // લસ્સી/પેપ્સી
-      { id: 23, name: "ગુલાબ લસ્સી", price: 210, category: "લસ્સી/પેપ્સી" },
-      { id: 24, name: "સફેદ લસ્સી", price: 210, category: "લસ્સી/પેપ્સી" },
+      { id: 25, name: "ગુલાબ લસ્સી", price: 210, category: "લસ્સી/પેપ્સી" },
+      { id: 26, name: "સફેદ લસ્સી", price: 210, category: "લસ્સી/પેપ્સી" },
 
       // કોન
-      { id: 25, name: "બટર સ્કોચ કોન (₹૧૦)", price: 120, category: "કોન" },
-      { id: 26, name: "ક્રીમ બાઇટ કોન (₹૧૦)", price: 135, category: "કોન" },
-      { id: 27, name: "બોન બોન કોન (₹૨૦)", price: 135, category: "કોન" }
+      { id: 27, name: "બટર સ્કોચ કોન (₹૧૦)", price: 120, category: "કોન" },
+      { id: 28, name: "ક્રીમ બાઇટ કોન (₹૧૦)", price: 135, category: "કોન" },
+      { id: 29, name: "બોન બોન કોન (₹૨૦)", price: 135, category: "કોન" }
     ];
 
     const qtyMap = {};
+
+    function loadCustomerInfo() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        if (saved.name) document.getElementById("custName").value = saved.name;
+        if (saved.phone) document.getElementById("custPhone").value = saved.phone;
+        if (saved.village) document.getElementById("custVillage").value = saved.village;
+      } catch (e) {}
+    }
+
+    function saveCustomerInfo(name, phone, village) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ name, phone, village }));
+      } catch (e) {}
+    }
 
     function renderMenu() {
       const container = document.getElementById("menuContainer");
@@ -189,9 +205,16 @@
         return;
       }
 
-      const name = document.getElementById("custName").value.trim() || "નામ લખેલ નથી";
-      const phone = document.getElementById("custPhone").value.trim() || "નંબર લખેલ નથી";
+      const name = document.getElementById("custName").value.trim();
+      const phone = document.getElementById("custPhone").value.trim();
       const village = document.getElementById("custVillage").value.trim() || "ગામ લખેલ નથી";
+
+      if (!name || !phone) {
+        alert("કૃપા કરીને તમારું નામ અને મોબાઈલ નંબર લખો.");
+        return;
+      }
+
+      saveCustomerInfo(name, phone, village);
 
       let itemsText = "";
       let totalBoxes = 0;
@@ -220,6 +243,7 @@
       window.location.href = url;
     }
 
+    loadCustomerInfo();
     renderMenu();
   </script>
 </body>
