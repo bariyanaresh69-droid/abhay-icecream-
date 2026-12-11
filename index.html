@@ -39,6 +39,20 @@
     .qr-btn { background: #475569; color: #fff; border: none; border-radius: 10px; padding: 11px 10px; font-size: 13px; font-weight: 700; cursor: pointer; }
     .upi-btn { background: #1d4ed8; color: #fff; border: none; border-radius: 10px; padding: 11px 12px; font-size: 13px; font-weight: 700; cursor: pointer; }
     .wa-btn { background: #16a34a; color: #fff; border: none; border-radius: 10px; padding: 11px 13px; font-size: 13px; font-weight: 700; cursor: pointer; }
+
+    /* Confirmation Modal */
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 50; align-items: center; justify-content: center; padding: 14px; }
+    .modal-backdrop.open { display: flex; }
+    .modal-card { background: #fff; width: 100%; max-width: 480px; max-height: 88vh; overflow-y: auto; border-radius: 14px; padding: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.25); }
+    .modal-title { margin: 0 0 10px; font-size: 17px; color: #991b1b; border-bottom: 1px solid #e5e7eb; padding-bottom: 8px; }
+    .summary-meta { font-size: 14px; line-height: 1.5; margin-bottom: 10px; background: #f9fafb; padding: 10px; border-radius: 8px; }
+    .summary-list { list-style: none; margin: 0 0 12px; padding: 0; border-top: 1px solid #e5e7eb; border-bottom: 1px solid #e5e7eb; }
+    .summary-list li { display: flex; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px dashed #e5e7eb; font-size: 14px; }
+    .summary-list li:last-child { border-bottom: none; }
+    .summary-totals { display: flex; justify-content: space-between; font-size: 15px; font-weight: 700; color: #047857; margin-bottom: 14px; }
+    .modal-actions { display: flex; gap: 8px; }
+    .cancel-btn { flex: 1; background: #e5e7eb; color: #1f2937; border: none; border-radius: 10px; padding: 11px; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .confirm-btn { flex: 2; background: #16a34a; color: #fff; border: none; border-radius: 10px; padding: 11px; font-size: 14px; font-weight: 700; cursor: pointer; }
   </style>
 </head>
 <body>
@@ -80,7 +94,23 @@
       <div class="action-btns">
         <button class="qr-btn" onclick="toggleQR()">QR કોડ</button>
         <button class="upi-btn" onclick="payViaUPI()">UPI App</button>
-        <button class="wa-btn" onclick="sendOrder()">WhatsApp ઓર્ડર</button>
+        <button class="wa-btn" onclick="openConfirmModal()">WhatsApp ઓર્ડર</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="confirmModal" onclick="handleBackdropClick(event)">
+    <div class="modal-card">
+      <h3 class="modal-title">ઓર્ડર કન્ફર્મેશન — વિગત તપાસો</h3>
+      <div class="summary-meta" id="confirmMeta"></div>
+      <ul class="summary-list" id="confirmList"></ul>
+      <div class="summary-totals">
+        <span>કુલ બોક્સ: <span id="confirmBoxes">0</span></span>
+        <span>કુલ રકમ: ₹<span id="confirmAmount">0</span></span>
+      </div>
+      <div class="modal-actions">
+        <button class="cancel-btn" onclick="closeConfirmModal()">સુધારો કરો</button>
+        <button class="confirm-btn" onclick="sendOrder()">હા, ઓર્ડર કન્ફર્મ કરો</button>
       </div>
     </div>
   </div>
@@ -138,6 +168,7 @@
     ];
 
     const qtyMap = {};
+    let pendingOrderData = null;
 
     function loadCustomerInfo() {
       try {
@@ -283,7 +314,7 @@
       updateSummary();
     }
 
-    function sendOrder() {
+    function openConfirmModal() {
       const selected = getSelectedItems();
       if (selected.length === 0) {
         alert("કૃપા કરીને ઓછામાં ઓછી એક આઈટમ પસંદ કરો.");
@@ -302,22 +333,58 @@
         return;
       }
 
+      const { boxes: totalBoxes, total: totalAmount } = getTotals(selected);
+      let payText = "પેમેન્ટ બાકી / પછીથી";
+      if (paidDone) {
+        payText = utr ? `UPI પેમેન્ટ કરેલ છે (UTR: ${utr})` : "UPI પેમેન્ટ કરેલ છે (સ્ક્રીનશોટ તપાસવો)";
+      }
+
+      pendingOrderData = { selected, name, phone, village, extraNote, payText, totalBoxes, totalAmount };
+
+      document.getElementById("confirmMeta").innerHTML =
+        `<div><b>નામ:</b> ${name}</div>` +
+        `<div><b>નંબર:</b> ${phone}</div>` +
+        `<div><b>ગામ:</b> ${village}</div>` +
+        (extraNote ? `<div><b>વધારાની વિગત:</b> ${extraNote}</div>` : "") +
+        `<div><b>પેમેન્ટ:</b> ${payText}</div>`;
+
+      const listEl = document.getElementById("confirmList");
+      listEl.innerHTML = "";
+      selected.forEach((item) => {
+        const lineTotal = item.price * item.qty;
+        const li = document.createElement("li");
+        li.innerHTML = `<span>${item.name} × ${item.qty}</span><b>₹${lineTotal}</b>`;
+        listEl.appendChild(li);
+      });
+
+      document.getElementById("confirmBoxes").textContent = totalBoxes;
+      document.getElementById("confirmAmount").textContent = totalAmount;
+      document.getElementById("confirmModal").classList.add("open");
+    }
+
+    function closeConfirmModal() {
+      document.getElementById("confirmModal").classList.remove("open");
+    }
+
+    function handleBackdropClick(e) {
+      if (e.target.id === "confirmModal") {
+        closeConfirmModal();
+      }
+    }
+
+    function sendOrder() {
+      if (!pendingOrderData) return;
+      const { selected, name, phone, village, extraNote, payText, totalBoxes, totalAmount } = pendingOrderData;
+
       saveCustomerInfo(name, phone, village);
 
       let itemsText = "";
-      const { boxes: totalBoxes, total: totalAmount } = getTotals(selected);
       selected.forEach((item) => {
         const lineTotal = item.price * item.qty;
         itemsText += `• ${item.name} x ${item.qty} બોક્સ = ₹${lineTotal}\n`;
       });
 
       const noteLine = extraNote ? `વધારાની વિગત: ${extraNote}\n` : "";
-      let payLine = "પેમેન્ટ સ્થિતિ: પેમેન્ટ બાકી / પછીથી\n";
-      if (paidDone) {
-        payLine = utr
-          ? `પેમેન્ટ સ્થિતિ: UPI પેમેન્ટ કરેલ છે (UTR: ${utr})\n`
-          : `પેમેન્ટ સ્થિતિ: UPI પેમેન્ટ કરેલ છે (સ્ક્રીનશોટ તપાસવો)\n`;
-      }
 
       const message =
         `*અભય આઇસ્ક્રીમ ટિમ્બી - નવો ઓર્ડર*\n` +
@@ -326,7 +393,7 @@
         `નંબર: ${phone}\n` +
         `ગામ: ${village}\n` +
         `${noteLine}` +
-        `${payLine}` +
+        `પેમેન્ટ સ્થિતિ: ${payText}\n` +
         `------------------------\n` +
         `*ઓર્ડર વિગત:*\n` +
         `${itemsText}` +
@@ -335,6 +402,8 @@
         `*કુલ રકમ: ₹${totalAmount}*`;
 
       const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+      pendingOrderData = null;
+      closeConfirmModal();
       resetQuantities();
       window.location.href = url;
     }
