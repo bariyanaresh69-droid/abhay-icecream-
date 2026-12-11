@@ -1,17 +1,19 @@
 {
-"background_color": "#ffffff",
-"dir": "ltr",
-"display": "standalone",
-"name": "bariyanaresh69-droid.github...",
-"orientation": "any",
-"scope": "/",
-"short_name": "bariyanaresh69-droid.github...",
-"start_url": "/",
-"theme_color": "#b91c1c",
-{
-"src": "icon-512.png",
-"sizes": "512x512",
-"type": "image/png"
-}
-]
+  "background_color": "#ffffff",
+  "description": "અભય આઇસ્ક્રીમ ટીમબી",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "Abhay Icecream Timbi",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "Abhay Timbi",
+  "start_url": "/",
+  "theme_color": "#b91c1c",
+  "icons": [
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
 }
