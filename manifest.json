@@ -2,10 +2,18 @@
   "background_color": "#ffffff",
   "dir": "ltr",
   "display": "standalone",
-  "name": "bariyanaresh69-droid.github",
+  "name": "bariyanaresh69-droid.github...",
   "orientation": "any",
   "scope": "/",
-  "short_name": "bariyanaresh69-droid.github",
+  "short_name": "bariyanaresh69-droid.github...",
   "start_url": "/",
-  "theme_color": "#b91c1c"
+  "theme_color": "#b91c1c",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    }
+  ]
 }
+
